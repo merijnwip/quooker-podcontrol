@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Quooker Pod Control</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 24px; font-weight: 600; color: #fff; }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .section {
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #333;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px 12px;
+      background: #0a0a0a;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #e0e0e0;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pod-card {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .pod-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pod-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .btn-remove {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 4px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .btn-remove:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary {
+      background: #333;
+      color: #e0e0e0;
+      border: 1px solid #555;
+    }
+    .btn-secondary:hover { background: #444; }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 1000;
+      transition: opacity 0.3s;
+    }
+    .toast.success {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .toast.error {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .toast.hidden { opacity: 0; pointer-events: none; }
+
+    .hint {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Settings</h1>
+    <a href="/">← Back to Dashboard</a>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <form id="settingsForm" onsubmit="return false;">
+    <div class="section">
+      <div class="section-title">Network</div>
+      <div class="field-row-3">
+        <div class="field">
+          <label for="listenPort">Listen Port (UDP in)</label>
+          <input type="number" id="listenPort" min="1" max="65535">
+        </div>
+        <div class="field">
+          <label for="sendPort">Send Port (UDP out)</label>
+          <input type="number" id="sendPort" min="1" max="65535">
+        </div>
+        <div class="field">
+          <label for="dashboardPort">Dashboard Port</label>
+          <input type="number" id="dashboardPort" min="1" max="65535">
+        </div>
+      </div>
+      <div class="field">
+        <label for="broadcastAddress">Send Address</label>
+        <input type="text" id="broadcastAddress" placeholder="e.g. 127.0.0.1 or 255.255.255.255">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Timers</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="touchInactivityTimeout">Touch Inactivity Timeout (seconds)</label>
+          <input type="number" id="touchInactivityTimeout" min="1">
+          <div class="hint">Pod goes idle after this many seconds without touch activity</div>
+        </div>
+        <div class="field">
+          <label for="standbyDelay">Standby Delay (seconds)</label>
+          <input type="number" id="standbyDelay" min="1">
+          <div class="hint">Chase activates after all pods idle for this many seconds</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Pods</div>
+      <div id="podsContainer"></div>
+      <button type="button" class="btn btn-secondary" onclick="addPod()" style="margin-top: 12px;">+ Add Pod</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+      <button type="button" class="btn btn-secondary" onclick="loadSettings()">Reset</button>
+    </div>
+    <div class="hint" style="margin-top: 8px;">Changes require a server restart to take effect.</div>
+  </form>
+
+  <script>
+    let config = null;
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        config = await res.json();
+        renderForm();
+      } catch (err) {
+        showToast('Failed to load settings', 'error');
+      }
+    }
+
+    function renderForm() {
+      document.getElementById('listenPort').value = config.listenPort;
+      document.getElementById('sendPort').value = config.sendPort;
+      document.getElementById('broadcastAddress').value = config.broadcastAddress;
+      document.getElementById('dashboardPort').value = config.dashboardPort;
+      document.getElementById('touchInactivityTimeout').value = config.touchInactivityTimeout / 1000;
+      document.getElementById('standbyDelay').value = config.standbyDelay / 1000;
+      renderPods();
+    }
+
+    function renderPods() {
+      const container = document.getElementById('podsContainer');
+      container.innerHTML = '';
+      config.pods.forEach((pod, idx) => {
+        const card = document.createElement('div');
+        card.className = 'pod-card';
+        card.innerHTML = `
+          <div class="pod-header">
+            <span class="pod-title">Pod ${pod.id}</span>
+            <button type="button" class="btn-remove" onclick="removePod(${idx})">Remove</button>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>ID</label>
+              <input type="number" value="${pod.id}" min="1" onchange="updatePod(${idx}, 'id', parseInt(this.value))">
+            </div>
+            <div class="field">
+              <label>Name</label>
+              <input type="text" value="${escapeAttr(pod.name)}" onchange="updatePod(${idx}, 'name', this.value)">
+            </div>
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label>Sensor Trigger (door sensor UDP message)</label>
+            <input type="text" value="${escapeAttr(pod.sensorTrigger)}" onchange="updatePod(${idx}, 'sensorTrigger', this.value)">
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label>Touch UDP Messages (comma-separated)</label>
+            <input type="text" value="${escapeAttr(pod.touchUdpMessages)}" onchange="updatePod(${idx}, 'touchUdpMessages', this.value)">
+            <div class="hint">UDP messages from the touch screen that indicate user activity in this pod</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updatePod(idx, field, value) {
+      config.pods[idx][field] = value;
+    }
+
+    function removePod(idx) {
+      config.pods.splice(idx, 1);
+      renderPods();
+    }
+
+    function addPod() {
+      const maxId = config.pods.reduce((max, p) => Math.max(max, p.id), 0);
+      config.pods.push({
+        id: maxId + 1,
+        name: '',
+        sensorTrigger: '',
+        touchUdpMessages: ''
+      });
+      renderPods();
+    }
+
+    async function saveSettings() {
+      // Collect form values
+      config.listenPort = parseInt(document.getElementById('listenPort').value);
+      config.sendPort = parseInt(document.getElementById('sendPort').value);
+      config.broadcastAddress = document.getElementById('broadcastAddress').value.trim();
+      config.dashboardPort = parseInt(document.getElementById('dashboardPort').value);
+      config.touchInactivityTimeout = parseFloat(document.getElementById('touchInactivityTimeout').value) * 1000;
+      config.standbyDelay = parseFloat(document.getElementById('standbyDelay').value) * 1000;
+
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(config),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('Settings saved! Server restarting...', 'success');
+          // Wait for server to come back, then reload
+          setTimeout(() => waitForServer(), 3000);
+        } else {
+          showToast(data.error || 'Failed to save', 'error');
+        }
+      } catch (err) {
+        showToast('Failed to save settings', 'error');
+      }
+    }
+
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `toast ${type}`;
+      setTimeout(() => { toast.className = 'toast hidden'; }, 4000);
+    }
+
+    async function waitForServer() {
+      for (let i = 0; i < 20; i++) {
+        try {
+          const res = await fetch('/api/settings', { signal: AbortSignal.timeout(1000) });
+          if (res.ok) { location.reload(); return; }
+        } catch {}
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      showToast('Server did not restart in time. Please refresh manually.', 'error');
+    }
+
+    function escapeAttr(s) {
+      return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    loadSettings();
+  </script>
+</body>
+</html>

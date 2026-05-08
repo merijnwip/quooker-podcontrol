@@ -1,0 +1,52 @@
+{
+  "listenPort": 5003,
+  "sendPort": 5000,
+  "broadcastAddress": "127.0.0.1",
+  "triggerBroadcastAddress": "255.255.255.255",
+  "dashboardPort": 3010,
+  "touchInactivityTimeout": 90000,
+  "standbyDelay": 15000,
+  "presenceTriggerCooldown": 120000,
+  "pods": [
+    {
+      "id": 1,
+      "name": "Safety",
+      "sensorTrigger": "sensor-safety",
+      "touchUdpMessages": "touch-safety",
+      "presenceTrigger": "trigger-safety",
+      "idleTrigger": "idle-safety"
+    },
+    {
+      "id": 2,
+      "name": "Sustainability",
+      "sensorTrigger": "sensor-sustainability",
+      "touchUdpMessages": "touch-sustainability",
+      "presenceTrigger": "trigger-sustainability",
+      "idleTrigger": "idle-sustainability"
+    },
+    {
+      "id": 3,
+      "name": "Water & Energy",
+      "sensorTrigger": "sensor-water",
+      "touchUdpMessages": "touch-water",
+      "presenceTrigger": "trigger-water",
+      "idleTrigger": "idle-water"
+    },
+    {
+      "id": 4,
+      "name": "Innovation",
+      "sensorTrigger": "sensor-innovation",
+      "touchUdpMessages": "touch-innovation",
+      "presenceTrigger": "trigger-innovation",
+      "idleTrigger": "idle-innovation"
+    },
+    {
+      "id": 5,
+      "name": "Usage",
+      "sensorTrigger": "sensor-usage",
+      "touchUdpMessages": "touch-usage",
+      "presenceTrigger": "trigger-usage",
+      "idleTrigger": "idle-usage"
+    }
+  ]
+}
